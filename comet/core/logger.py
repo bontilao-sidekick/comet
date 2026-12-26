@@ -254,7 +254,7 @@ def log_startup_info(settings):
 
     logger.log(
         "COMET",
-        f"Admin Dashboard Password: {admin_password} - http://{settings.FASTAPI_HOST}:{settings.FASTAPI_PORT}/admin - Session TTL: {admin_session_ttl}s - Public Metrics API: {settings.PUBLIC_METRICS_API}",
+        f"Admin Dashboard Password: {admin_password} - http://{settings.FASTAPI_HOST}:{settings.FASTAPI_PORT}/admin - Session TTL: {admin_session_ttl}s",
     )
 
     prometheus_auth = (
@@ -263,7 +263,7 @@ def log_startup_info(settings):
         else (
             "Bearer token file"
             if settings.PROMETHEUS_AUTH_TOKEN_FILE
-            else "unprotected"
+            else "locked, no token set"
         )
     )
     logger.log(
@@ -666,19 +666,3 @@ def log_startup_info(settings):
         "COMET",
         f"Generic Trackers: {settings.DOWNLOAD_GENERIC_TRACKERS}",
     )
-
-    if settings.COMETNET_RELAY_URL:
-        logger.log(
-            "COMET",
-            f"CometNet P2P: Relay Mode - {settings.COMETNET_RELAY_URL}",
-        )
-    elif settings.COMETNET_ENABLED:
-        logger.log(
-            "COMET",
-            "CometNet P2P: Integrated Mode",
-        )
-    else:
-        logger.log(
-            "COMET",
-            "CometNet P2P: False",
-        )

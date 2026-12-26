@@ -10,23 +10,15 @@ from starlette.requests import Request
 from comet.api.endpoints import (
     admin,
     base,
-    chilllink,
-    cometnet,
-    cometnet_ui,
     config,
     debrid_sync,
-    kodi,
     manifest,
     playback,
     prometheus,
-    torznab,
 )
 from comet.api.endpoints import stream as streams_router
 from comet.background_scraper.worker import background_scraper
-from comet.cometnet.manager import init_cometnet_service
-from comet.cometnet.relay import init_relay, stop_relay
 from comet.core.database import (
-    cleanup_expired_kodi_setup_codes,
     cleanup_expired_locks,
     setup_database,
     teardown_database,
@@ -42,11 +34,7 @@ from comet.services.debrid_cache import shutdown_cache_writes
 from comet.services.dmm_ingester import dmm_ingester
 from comet.services.indexer_manager import indexer_manager
 from comet.services.streaming.wrapper import configure_stream_proxy
-from comet.services.torrent_manager import (
-    add_torrent_queue,
-    check_torrents_exist,
-    torrent_update_queue,
-)
+from comet.services.torrent_manager import add_torrent_queue, torrent_update_queue
 from comet.services.trackers import download_best_trackers
 from comet.utils.http_client import http_client_manager
 from comet.utils.memory import periodic_memory_trim
@@ -147,8 +135,6 @@ async def lifespan(app: FastAPI):
         # Start background cleanup tasks
         cleanup_locks_task = asyncio.create_task(cleanup_expired_locks())
         cleanup.push_async_callback(_cancel_task, cleanup_locks_task)
-        cleanup_kodi_task = asyncio.create_task(cleanup_expired_kodi_setup_codes())
-        cleanup.push_async_callback(_cancel_task, cleanup_kodi_task)
         memory_trim_interval = settings.MEMORY_TRIM_INTERVAL
         if memory_trim_interval > 0:
             memory_trim_task = asyncio.create_task(
@@ -171,31 +157,6 @@ async def lifespan(app: FastAPI):
             cleanup.push_async_callback(_cancel_task, dmm_ingester_task)
             cleanup.push_async_callback(dmm_ingester.stop)
 
-        # Initialize CometNet
-        if settings.COMETNET_RELAY_URL:
-            await init_relay(
-                settings.COMETNET_RELAY_URL, api_key=settings.COMETNET_API_KEY
-            )
-            cleanup.push_async_callback(stop_relay)
-
-        elif settings.COMETNET_ENABLED:
-            cometnet_service = init_cometnet_service(
-                enabled=True,
-                listen_port=settings.COMETNET_LISTEN_PORT,
-                bootstrap_nodes=settings.COMETNET_BOOTSTRAP_NODES,
-                manual_peers=settings.COMETNET_MANUAL_PEERS,
-                max_peers=settings.COMETNET_MAX_PEERS,
-                min_peers=settings.COMETNET_MIN_PEERS,
-            )
-
-            # Set callback to save torrents received from the network
-            cometnet_service.set_save_torrent_callback(
-                torrent_update_queue.add_network_torrent
-            )
-            cometnet_service.set_check_torrents_exist_callback(check_torrents_exist)
-            await cometnet_service.start()
-            cleanup.push_async_callback(cometnet_service.stop)
-
         # Start indexer manager
         indexer_manager_task = asyncio.create_task(indexer_manager.run())
         cleanup.push_async_callback(_cancel_task, indexer_manager_task)
@@ -217,14 +178,6 @@ tags_metadata = [
         "description": "Standard Stremio endpoints.",
     },
     {
-        "name": "Kodi",
-        "description": "Kodi specific endpoints.",
-    },
-    {
-        "name": "ChillLink",
-        "description": "Chillio specific endpoints.",
-    },
-    {
         "name": "Admin",
         "description": "Admin dashboard and API endpoints.",
     },
@@ -234,8 +187,8 @@ app = FastAPI(
     title="Comet",
     summary="Stremio's fastest torrent/debrid search add-on.",
     lifespan=lifespan,
-    docs_url=None if STREMIO_API_PREFIX else "/docs",
-    openapi_url=None if STREMIO_API_PREFIX else "/openapi.json",
+    docs_url=None,
+    openapi_url=None,
     redoc_url=None,
     openapi_tags=tags_metadata,
 )
@@ -253,9 +206,6 @@ app.add_middleware(
 app.include_router(base.router)
 app.include_router(config.router)
 app.include_router(admin.router)
-app.include_router(cometnet.router)
-app.include_router(cometnet_ui.router)
-app.include_router(kodi.router)
 if settings.PROMETHEUS_ENABLED:
     app.include_router(prometheus.router)
 
@@ -267,8 +217,6 @@ stremio_routers = (
     playback.router,
     debrid_sync.router,
     streams_router.streams,
-    torznab.router,
-    chilllink.router,
 )
 
 for stremio_router in stremio_routers:

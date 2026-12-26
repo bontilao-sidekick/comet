@@ -2,12 +2,7 @@
 
 ## Prefix Model
 
-Stremio-family endpoints are mounted under `STREMIO_API_PREFIX` when API protection is enabled.
-
-Examples:
-
-- without prefix: `/manifest.json`
-- with prefix: `/s/<token>/manifest.json`
+Stremio-family endpoints are always mounted under `/s/<PUBLIC_API_TOKEN>`, for example `/s/<token>/manifest.json`.
 
 ## General
 
@@ -29,22 +24,6 @@ Examples:
 - `GET /{b64config}/playback/{hash}/{service_index}/{index}/{season}/{episode}?torrent_name={torrent_name}&name={name}`
 - `GET /{b64config}/debrid-sync/{service_index}`
 
-## Torznab
-
-The complete endpoint is `https://host[/s/token]/torznab/api`. It exposes the
-Movies and TV categories and supports text, IMDb, season, and episode searches.
-Capabilities can be checked with `GET /torznab/api?t=caps`.
-
-See the [Torznab client integration guide](../integrations/torznab.md) for the
-official Prowlarr, Sonarr, Radarr, and Jackett configurations.
-
-## ChillLink
-
-- `GET /manifest`
-- `GET /{b64config}/manifest`
-- `GET /streams`
-- `GET /{b64config}/streams`
-
 ## Admin
 
 - `GET /admin` (login page)
@@ -59,22 +38,8 @@ Admin API examples:
 - `/admin/api/metrics`
 - `/admin/api/update-check`
 - `/admin/api/background-scraper/*`
-- `/admin/api/cometnet/*`
 
-Most admin APIs require valid `admin_session` cookie, except metrics when `PUBLIC_METRICS_API=True`.
-
-## Kodi
-
-- `POST /kodi/generate_setup_code`
-- `POST /kodi/associate_manifest`
-- `GET /kodi/get_manifest/{code}`
-
-## CometNet (Integrated Endpoint Surface)
-
-- `WS /cometnet/ws`
-- `GET /cometnet/health`
-
-CometNet admin operations are exposed through `/admin/api/cometnet/*` via either local integrated backend or relay backend.
+All admin APIs require a valid `admin_session` cookie.
 
 ## Next
 

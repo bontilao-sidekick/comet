@@ -1,7 +1,7 @@
 services:
   comet:
     container_name: comet
-    image: g0ldyy/comet
+    build: ..
     restart: unless-stopped
     init: true
     read_only: true
@@ -14,6 +14,8 @@ services:
     environment:
       DATABASE_TYPE: ${DATABASE_TYPE:-postgresql}
       DATABASE_URL: ${DATABASE_URL:-${POSTGRES_USER:-comet}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/${POSTGRES_DB:-comet}}
+      CONFIGURE_PAGE_PASSWORD: ${CONFIGURE_PAGE_PASSWORD:?CONFIGURE_PAGE_PASSWORD must be set}
+      PUBLIC_API_TOKEN: ${PUBLIC_API_TOKEN:?PUBLIC_API_TOKEN must be set}
     env_file:
       - .env
     volumes:

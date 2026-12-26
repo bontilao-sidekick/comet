@@ -17,12 +17,11 @@ Practical rule:
 - URL list entries may include an instance mode suffix (`:live`, `:background`, `:both`).
 - `DATABASE_TYPE` aliases (`postgres`, `pgsql`, `sqlite3`, etc.) are normalized.
 - Scraper context mode supports `true/both/live/background/false`.
-- `PUBLIC_API_TOKEN` and `PUBLIC_API_TOKEN_FILE` support auto-generation when API protection is enabled.
 - Optional secret-like fields treat empty/`none` as unset.
 
 ## Stremio API Prefix Protection
 
-`STREMIO_API_PREFIX` is generated when either is set:
+Comet refuses to start unless both are set:
 
 - `CONFIGURE_PAGE_PASSWORD`
 - `PUBLIC_API_TOKEN`
@@ -30,7 +29,7 @@ Practical rule:
 Behavior:
 
 - Protected prefix format: `/s/<token>`
-- Token can come from env, token file, or be auto-generated/persisted
+- The token is `PUBLIC_API_TOKEN`
 
 ## High-Impact Configuration Groups
 
@@ -42,7 +41,7 @@ Behavior:
 2. Security/UI access
 - `ADMIN_DASHBOARD_PASSWORD`, `ADMIN_DASHBOARD_SESSION_TTL`
 - `CONFIGURE_PAGE_PASSWORD`, `CONFIGURE_PAGE_SESSION_TTL`
-- `PUBLIC_API_TOKEN`, `PUBLIC_API_TOKEN_FILE`
+- `PUBLIC_API_TOKEN`
 
 3. Database/cache
 - `DATABASE_TYPE`, `DATABASE_URL`, `DATABASE_PATH`
@@ -71,10 +70,7 @@ These sources are independent and apply to every title-based scraper. Latin diac
 - `DMM_INGEST_*`
 - `DEBRID_ACCOUNT_SCRAPE_*`
 
-7. CometNet
-- `COMETNET_*` (documented separately in `docs/cometnet/`)
-
-8. Observability
+7. Observability
 - `PROMETHEUS_ENABLED`, `PROMETHEUS_PATH`
 - `PROMETHEUS_AUTH_TOKEN`, `PROMETHEUS_AUTH_TOKEN_FILE`
 - `PROMETHEUS_MULTIPROC_DIR`
@@ -88,7 +84,7 @@ These sources are independent and apply to every title-based scraper. Latin diac
 
 - Keep a small `.env` containing only overrides.
 - Use `.env-sample` as a catalog of available keys.
-- Validate high-risk settings (workers, DB type, proxy, CometNet mode) before production rollout.
+- Validate high-risk settings (workers, DB type, proxy) before production rollout.
 
 ## Next
 

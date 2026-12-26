@@ -125,7 +125,9 @@ async def admin_root(
 async def admin_login(
     request: Request, password: str = Form(..., description="Admin password")
 ):
-    is_correct = secrets.compare_digest(password, settings.ADMIN_DASHBOARD_PASSWORD)
+    is_correct = secrets.compare_digest(
+        password.encode(), settings.ADMIN_DASHBOARD_PASSWORD.encode()
+    )
 
     if not is_correct:
         return templates.TemplateResponse(
@@ -318,8 +320,7 @@ async def admin_api_logs(
 async def admin_api_metrics(
     admin_session: str = Cookie(None, description="Admin session token"),
 ):
-    if not settings.PUBLIC_METRICS_API:
-        require_admin_auth(admin_session)
+    require_admin_auth(admin_session)
 
     cached = await database.fetch_one(
         "SELECT payload_json, refreshed_at FROM metrics_cache WHERE id = 1"

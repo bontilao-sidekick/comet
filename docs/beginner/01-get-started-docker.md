@@ -10,16 +10,19 @@ By the end, you will have Comet running and reachable from your browser.
 - A terminal.
 - A text editor.
 
-## Step 1: Create a Working Directory
+## Step 1: Get the Source
 
 ```bash
-mkdir comet-deploy
-cd comet-deploy
+git clone https://github.com/bontilao-sidekick/comet
+cd comet/deployment
 ```
 
-## Step 2: Copy the Docker Compose File
+Run every later command from this `deployment` directory.
 
-Copy `deployment/docker-compose.yml` from this repository into your working directory as `docker-compose.yml`.
+## Step 2: Look at the Docker Compose File
+
+`docker-compose.yml` builds Comet from the source you cloned. It does not use the official `g0ldyy/comet` image, which
+still has the routes this fork removed.
 
 This compose file starts:
 
@@ -36,20 +39,29 @@ Example:
 # Change this before exposing Comet publicly
 ADMIN_DASHBOARD_PASSWORD=change-me-now
 
+# Required: password for the setup page
+CONFIGURE_PAGE_PASSWORD=change-me-too
+
+# Required: long random token in your add-on URL (for example from `openssl rand -hex 32`)
+PUBLIC_API_TOKEN=change-this-token
+
 # Required: use a different long random value
 POSTGRES_PASSWORD=change-this-database-password
 ```
 
 Notes:
 
+- Comet refuses to start without `CONFIGURE_PAGE_PASSWORD` and `PUBLIC_API_TOKEN`.
 - Comet runtime defaults come from `AppSettings` in `comet/core/models.py`.
 - `.env-sample` is a reference template of available options.
 
 ## Step 4: Start the Stack
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
+
+The first build takes several minutes. Run the same command after updating the source.
 
 ## Step 5: Verify It Is Running
 

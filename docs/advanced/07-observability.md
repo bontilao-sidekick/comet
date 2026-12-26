@@ -19,13 +19,15 @@ streams together in one production-ready view.
 
 ## Quick Start with Docker Compose
 
-The overlay requires the same PostgreSQL password as the base deployment:
+The overlay requires the same PostgreSQL password, setup password and API token as the base deployment:
 
 ```bash
 cd deployment
 openssl rand -hex 32 > metrics-token.txt
 
 export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+export CONFIGURE_PAGE_PASSWORD="$(openssl rand -hex 32)"
+export PUBLIC_API_TOKEN="$(openssl rand -hex 32)"
 export PROMETHEUS_AUTH_TOKEN_FILE="$PWD/metrics-token.txt"
 export GRAFANA_ADMIN_PASSWORD="$(openssl rand -hex 32)"
 echo "Grafana admin password: $GRAFANA_ADMIN_PASSWORD"
@@ -39,8 +41,8 @@ docker compose \
 Keep both `-f` arguments on subsequent Compose commands that recreate services;
 running the base file alone recreates Comet without Prometheus enabled.
 
-For an existing database, export its current `POSTGRES_PASSWORD` instead of
-generating a new one. Persist these values in `deployment/.env` for future runs.
+For an existing deployment, export its current `POSTGRES_PASSWORD`,
+`CONFIGURE_PAGE_PASSWORD` and `PUBLIC_API_TOKEN` instead of generating new ones. Persist these values in `deployment/.env` for future runs.
 Grafana applies `GRAFANA_ADMIN_PASSWORD` only when creating `grafana_data`; use
 `grafana cli admin reset-admin-password` to change an existing admin password.
 
@@ -62,19 +64,19 @@ would overwrite them; edit the JSON source instead.
 | --- | --- | --- |
 | `PROMETHEUS_ENABLED` | `False` | Enables instrumentation and the scrape endpoint. |
 | `PROMETHEUS_PATH` | `/metrics` | Static endpoint path. |
-| `PROMETHEUS_AUTH_TOKEN` | unset | Optional Bearer token supplied directly. |
+| `PROMETHEUS_AUTH_TOKEN` | unset | Bearer token supplied directly. |
 | `PROMETHEUS_AUTH_TOKEN_FILE` | unset | Preferred secret file; read once at startup. |
 | `PROMETHEUS_MULTIPROC_DIR` | `/tmp/comet-prometheus` | Dedicated mmap state for worker aggregation. |
 
-When either token setting is configured, Prometheus must send:
+The endpoint answers 401 until one of the token settings is configured.
+Prometheus must send:
 
 ```http
 Authorization: Bearer <token>
 ```
 
-If both token settings are present, the direct token takes precedence. Keep the
-endpoint behind a private network or require a token; operational metrics reveal
-traffic volume and enabled dependencies even though they contain no user data.
+If both token settings are present, the direct token takes precedence. Operational metrics
+reveal traffic volume and enabled dependencies even though they contain no user data.
 
 Example manual scrape configuration:
 

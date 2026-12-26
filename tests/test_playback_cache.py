@@ -1,5 +1,9 @@
+import base64
 import unittest
 from unittest.mock import AsyncMock, patch
+
+from fastapi import HTTPException
+from starlette.requests import Request
 
 from comet.api.endpoints.playback import (
     _build_playback_media_id,
@@ -7,6 +11,7 @@ from comet.api.endpoints.playback import (
     _decode_sources,
     _parse_playback_path,
     _valid_download_url,
+    playback,
 )
 
 
@@ -98,3 +103,31 @@ class PlaybackCacheTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.subTest(value=value):
                 self.assertIsNone(_valid_download_url(value))
+
+    async def test_playback_without_a_debrid_service_is_a_client_error(self):
+        with (
+            patch(
+                "comet.api.endpoints.playback.http_client_manager.get_session",
+                new=AsyncMock(),
+            ),
+            patch(
+                "comet.api.endpoints.playback.database.fetch_one",
+                new=AsyncMock(return_value=None),
+            ),
+            self.assertRaises(HTTPException) as context,
+        ):
+            await playback(
+                Request({"type": "http", "headers": [], "client": ("127.0.0.1", 1)}),
+                base64.b64encode(b"{}").decode(),
+                "a" * 40,
+                "0",
+                "n",
+                "n",
+                "n",
+                torrent_name="name",
+                name="name",
+                media_id=None,
+                media_type=None,
+            )
+
+        self.assertEqual(context.exception.status_code, 400)

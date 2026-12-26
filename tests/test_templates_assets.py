@@ -19,7 +19,6 @@ class DashboardTemplateTests(unittest.TestCase):
         for name in (
             "connections",
             "logs",
-            "cometnet",
             "background-scraper",
         ):
             with self.subTest(name=name):

@@ -28,7 +28,6 @@ Session behavior:
 3. **Metrics**
 - Torrent/search/cache metrics from database queries.
 - Endpoint: `/admin/api/metrics`
-- If `PUBLIC_METRICS_API=True`, this endpoint is public.
 
 4. **Background Scraper**
 - View status, run history, queue and SLO info.
@@ -36,10 +35,6 @@ Session behavior:
 - **Stop After Run** finishes the current scrape before stopping; while it is
   pending, **Keep Running** cancels the scheduled stop.
 - Requeue dead items and episodes.
-
-5. **CometNet**
-- Visible for CometNet operations and pool management APIs.
-- Requires CometNet backend to be active.
 
 ## Update Check
 
@@ -49,7 +44,3 @@ The dashboard calls `/admin/api/update-check`, which compares your current build
 
 - Keep `ADMIN_DASHBOARD_PASSWORD` strong.
 - If dashboard is exposed to the internet, put it behind HTTPS and network restrictions.
-
-## Next
-
-- [Set Up Kodi](../../kodi/README.md)

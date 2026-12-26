@@ -74,26 +74,6 @@ SQLite backend with multiple workers or heavy background operations.
 
 Use PostgreSQL for production workloads.
 
-## CometNet Start Failures
-
-## Symptom
-
-CometNet exits at startup with critical log.
-
-## Common Causes
-
-- Integrated mode with `FASTAPI_WORKERS > 1`
-- Invalid or missing `COMETNET_ADVERTISE_URL` on public deployments
-- Reachability check failure
-- Time sync check failure
-
-## Action
-
-- For multi-worker deployments, use relay mode (`COMETNET_RELAY_URL`).
-- Set a reachable `wss://` advertise URL.
-- Fix reverse-proxy websocket forwarding.
-- Sync system clock or adjust CometNet check options intentionally.
-
 ## Background Scraper Not Running
 
 ## Symptom

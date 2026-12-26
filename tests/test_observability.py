@@ -216,6 +216,15 @@ class PrometheusEndpointTests(unittest.IsolatedAsyncioTestCase):
 
                 self.assertEqual(context.exception.status_code, 401)
 
+    async def test_endpoint_is_locked_without_a_configured_token(self):
+        with (
+            patch.object(metrics, "auth_token", None),
+            self.assertRaises(HTTPException) as context,
+        ):
+            await prometheus.prometheus_metrics("Bearer None")
+
+        self.assertEqual(context.exception.status_code, 401)
+
     async def test_endpoint_returns_prometheus_content_type(self):
         with (
             patch.object(metrics, "auth_token", "secret"),

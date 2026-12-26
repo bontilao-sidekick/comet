@@ -5,7 +5,7 @@ import string
 import time
 
 import RTN
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from pydantic_settings import SettingsConfigDict
 from RTN import DefaultRanking, SettingsModel
 from RTN.models import (
@@ -122,7 +122,6 @@ class AppSettings(ServerSettings):
     CONFIGURE_PAGE_SESSION_TTL: int | None = 86400
     PUBLIC_API_TOKEN: str | None = None
     PUBLIC_API_TOKEN_FILE: str | None = "data/public_api_token.txt"
-    PUBLIC_METRICS_API: bool | None = False
     PROMETHEUS_ENABLED: bool = False
     PROMETHEUS_PATH: str = "/metrics"
     PROMETHEUS_AUTH_TOKEN: str | None = None
@@ -516,6 +515,14 @@ class AppSettings(ServerSettings):
             raise ValueError("session TTLs must be integers of at least 60 seconds")
         return value
 
+    @model_validator(mode="before")
+    @classmethod
+    def generate_blank_proxy_password(cls, data):
+        # An empty password would match every configuration that has none.
+        if not str(data.get("PROXY_DEBRID_STREAM_PASSWORD") or "").strip():
+            data.pop("PROXY_DEBRID_STREAM_PASSWORD", None)
+        return data
+
     @field_validator("ADMIN_DASHBOARD_PASSWORD")
     def validate_admin_dashboard_password(cls, value):
         if type(value) is not str or not value:
@@ -746,12 +753,13 @@ def _resolve_persisted_token(
 
 
 def _build_stremio_api_prefix():
-    should_protect_api = bool(settings.CONFIGURE_PAGE_PASSWORD) or bool(
-        settings.PUBLIC_API_TOKEN
-    )
-    if not should_protect_api:
-        settings.PUBLIC_API_TOKEN_SOURCE = "disabled"
-        return ""
+    missing = [
+        name
+        for name in ("CONFIGURE_PAGE_PASSWORD", "PUBLIC_API_TOKEN")
+        if not getattr(settings, name)
+    ]
+    if missing:
+        raise RuntimeError(f"Comet refuses to start: set {' and '.join(missing)}")
 
     settings.PUBLIC_API_TOKEN, settings.PUBLIC_API_TOKEN_SOURCE = (
         _resolve_persisted_token(
