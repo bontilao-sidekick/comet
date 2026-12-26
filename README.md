@@ -7,6 +7,8 @@
 
 <p align="center"><img src="https://socialify.git.ci/g0ldyy/comet/image?description=1&font=Inter&forks=1&language=1&name=1&owner=1&pattern=Solid&stargazers=1&theme=Dark" /></p>
 
+> This is a modified, reduced fork of [g0ldyy/comet](https://github.com/g0ldyy/comet). [AGENTS.md](AGENTS.md) lists what was removed and why.
+
 # Features
 - Proxy Debrid Streams to allow simultaneous use on multiple IPs!
 - IP-Based Max Connection Limit
