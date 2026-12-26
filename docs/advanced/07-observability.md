@@ -62,19 +62,19 @@ would overwrite them; edit the JSON source instead.
 | --- | --- | --- |
 | `PROMETHEUS_ENABLED` | `False` | Enables instrumentation and the scrape endpoint. |
 | `PROMETHEUS_PATH` | `/metrics` | Static endpoint path. |
-| `PROMETHEUS_AUTH_TOKEN` | unset | Optional Bearer token supplied directly. |
+| `PROMETHEUS_AUTH_TOKEN` | unset | Bearer token supplied directly. |
 | `PROMETHEUS_AUTH_TOKEN_FILE` | unset | Preferred secret file; read once at startup. |
 | `PROMETHEUS_MULTIPROC_DIR` | `/tmp/comet-prometheus` | Dedicated mmap state for worker aggregation. |
 
-When either token setting is configured, Prometheus must send:
+The endpoint answers 401 until one of the token settings is configured.
+Prometheus must send:
 
 ```http
 Authorization: Bearer <token>
 ```
 
-If both token settings are present, the direct token takes precedence. Keep the
-endpoint behind a private network or require a token; operational metrics reveal
-traffic volume and enabled dependencies even though they contain no user data.
+If both token settings are present, the direct token takes precedence. Operational metrics
+reveal traffic volume and enabled dependencies even though they contain no user data.
 
 Example manual scrape configuration:
 

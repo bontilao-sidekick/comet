@@ -44,7 +44,7 @@ Admin API examples:
 - `/admin/api/update-check`
 - `/admin/api/background-scraper/*`
 
-Most admin APIs require valid `admin_session` cookie, except metrics when `PUBLIC_METRICS_API=True`.
+All admin APIs require a valid `admin_session` cookie.
 
 ## Next
 

@@ -21,20 +21,20 @@ class AdminMetricsTests(unittest.TestCase):
 class AdminMetricsRefreshTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         admin._metrics_refresh_task = None
+        self.session = admin.create_admin_session()
 
     async def test_stale_snapshot_is_served_while_one_refresh_runs(self):
         release = asyncio.Event()
         refresh = AsyncMock(side_effect=release.wait)
         stale = {"payload_json": '{"torrents":{"total":1}}', "refreshed_at": 0}
         with (
-            patch.object(admin.settings, "PUBLIC_METRICS_API", True),
             patch.object(
                 admin.database, "fetch_one", new=AsyncMock(return_value=stale)
             ),
             patch.object(admin, "_refresh_metrics", new=refresh),
         ):
-            first = await admin.admin_api_metrics()
-            second = await admin.admin_api_metrics()
+            first = await admin.admin_api_metrics(self.session)
+            second = await admin.admin_api_metrics(self.session)
             await asyncio.sleep(0)
 
             self.assertEqual(orjson.loads(first.body), {"torrents": {"total": 1}})
@@ -47,13 +47,12 @@ class AdminMetricsRefreshTests(unittest.IsolatedAsyncioTestCase):
         stale = {"payload_json": '{"torrents":{"total":1}}', "refreshed_at": 0}
         refresh = AsyncMock()
         with (
-            patch.object(admin.settings, "PUBLIC_METRICS_API", True),
             patch.object(
                 admin.database, "fetch_one", new=AsyncMock(side_effect=[stale, None])
             ),
             patch.object(admin, "_refresh_metrics", new=refresh),
         ):
-            response = await admin.admin_api_metrics()
+            response = await admin.admin_api_metrics(self.session)
 
         self.assertEqual(orjson.loads(response.body), {"torrents": {"total": 1}})
         refresh.assert_not_called()
@@ -61,12 +60,11 @@ class AdminMetricsRefreshTests(unittest.IsolatedAsyncioTestCase):
     async def test_cold_start_requests_share_one_refresh(self):
         refresh = AsyncMock(return_value={"torrents": {"total": 2}})
         with (
-            patch.object(admin.settings, "PUBLIC_METRICS_API", True),
             patch.object(admin.database, "fetch_one", new=AsyncMock(return_value=None)),
             patch.object(admin, "_refresh_metrics", new=refresh),
         ):
             responses = await asyncio.gather(
-                admin.admin_api_metrics(), admin.admin_api_metrics()
+                admin.admin_api_metrics(self.session), admin.admin_api_metrics(self.session)
             )
 
         self.assertEqual(refresh.await_count, 1)

@@ -28,7 +28,6 @@ Session behavior:
 3. **Metrics**
 - Torrent/search/cache metrics from database queries.
 - Endpoint: `/admin/api/metrics`
-- If `PUBLIC_METRICS_API=True`, this endpoint is public.
 
 4. **Background Scraper**
 - View status, run history, queue and SLO info.

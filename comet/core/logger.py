@@ -254,7 +254,7 @@ def log_startup_info(settings):
 
     logger.log(
         "COMET",
-        f"Admin Dashboard Password: {admin_password} - http://{settings.FASTAPI_HOST}:{settings.FASTAPI_PORT}/admin - Session TTL: {admin_session_ttl}s - Public Metrics API: {settings.PUBLIC_METRICS_API}",
+        f"Admin Dashboard Password: {admin_password} - http://{settings.FASTAPI_HOST}:{settings.FASTAPI_PORT}/admin - Session TTL: {admin_session_ttl}s",
     )
 
     prometheus_auth = (
@@ -263,7 +263,7 @@ def log_startup_info(settings):
         else (
             "Bearer token file"
             if settings.PROMETHEUS_AUTH_TOKEN_FILE
-            else "unprotected"
+            else "locked, no token set"
         )
     )
     logger.log(

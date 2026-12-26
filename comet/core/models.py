@@ -122,7 +122,6 @@ class AppSettings(ServerSettings):
     CONFIGURE_PAGE_SESSION_TTL: int | None = 86400
     PUBLIC_API_TOKEN: str | None = None
     PUBLIC_API_TOKEN_FILE: str | None = "data/public_api_token.txt"
-    PUBLIC_METRICS_API: bool | None = False
     PROMETHEUS_ENABLED: bool = False
     PROMETHEUS_PATH: str = "/metrics"
     PROMETHEUS_AUTH_TOKEN: str | None = None

@@ -18,16 +18,18 @@ async def prometheus_metrics(
     authorization: Annotated[str | None, Header()] = None,
 ):
     expected_token = metrics.auth_token
-    if expected_token is not None:
-        expected_header = f"Bearer {expected_token}"
-        if authorization is None or not secrets.compare_digest(
-            authorization.encode(), expected_header.encode()
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid metrics credentials",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+    if (
+        expected_token is None
+        or authorization is None
+        or not secrets.compare_digest(
+            authorization.encode(), f"Bearer {expected_token}".encode()
+        )
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid metrics credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
     return Response(
         content=render_metrics(),
