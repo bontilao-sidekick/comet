@@ -187,8 +187,8 @@ app = FastAPI(
     title="Comet",
     summary="Stremio's fastest torrent/debrid search add-on.",
     lifespan=lifespan,
-    docs_url=None if STREMIO_API_PREFIX else "/docs",
-    openapi_url=None if STREMIO_API_PREFIX else "/openapi.json",
+    docs_url=None,
+    openapi_url=None,
     redoc_url=None,
     openapi_tags=tags_metadata,
 )
