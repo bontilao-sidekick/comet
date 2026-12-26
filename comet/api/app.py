@@ -10,7 +10,6 @@ from starlette.requests import Request
 from comet.api.endpoints import (
     admin,
     base,
-    chilllink,
     config,
     debrid_sync,
     manifest,
@@ -180,10 +179,6 @@ tags_metadata = [
         "description": "Standard Stremio endpoints.",
     },
     {
-        "name": "ChillLink",
-        "description": "Chillio specific endpoints.",
-    },
-    {
         "name": "Admin",
         "description": "Admin dashboard and API endpoints.",
     },
@@ -224,7 +219,6 @@ stremio_routers = (
     debrid_sync.router,
     streams_router.streams,
     torznab.router,
-    chilllink.router,
 )
 
 for stremio_router in stremio_routers:

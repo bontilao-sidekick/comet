@@ -38,13 +38,6 @@ Capabilities can be checked with `GET /torznab/api?t=caps`.
 See the [Torznab client integration guide](../integrations/torznab.md) for the
 official Prowlarr, Sonarr, Radarr, and Jackett configurations.
 
-## ChillLink
-
-- `GET /manifest`
-- `GET /{b64config}/manifest`
-- `GET /streams`
-- `GET /{b64config}/streams`
-
 ## Admin
 
 - `GET /admin` (login page)
