@@ -63,12 +63,6 @@ Admin API examples:
 
 Most admin APIs require valid `admin_session` cookie, except metrics when `PUBLIC_METRICS_API=True`.
 
-## Kodi
-
-- `POST /kodi/generate_setup_code`
-- `POST /kodi/associate_manifest`
-- `GET /kodi/get_manifest/{code}`
-
 ## CometNet (Integrated Endpoint Surface)
 
 - `WS /cometnet/ws`

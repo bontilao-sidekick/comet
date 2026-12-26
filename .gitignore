@@ -2,7 +2,6 @@
 *.db
 data/
 lib/
-!kodi/plugin.video.comet/lib/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

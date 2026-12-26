@@ -40,7 +40,7 @@ At shutdown, the reverse order is applied (tasks cancelled/stopped, network clie
 
 Routers are mounted in `comet/api/app.py`.
 
-- Base routes: health, configure, admin, kodi, cometnet.
+- Base routes: health, configure, admin, cometnet.
 - Stremio routes: manifest, stream, playback, debrid-sync, chilllink.
 - If API prefix protection is active, Stremio endpoints are served under `/s/<token>/...`.
 

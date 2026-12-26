@@ -12,7 +12,6 @@ CometNet remains documented in a dedicated section because its setup and operati
 1. [Get Started with Docker](beginner/01-get-started-docker.md)
 2. [Configure and Install in Stremio](beginner/02-configure-and-install-stremio.md)
 3. [Use the Admin Dashboard](beginner/03-admin-dashboard.md)
-4. [Set Up Kodi](../kodi/README.md)
 
 If you plan to use Stremio from another device/network, complete the reverse-proxy + HTTPS step in the Docker beginner guide before installing the add-on.
 

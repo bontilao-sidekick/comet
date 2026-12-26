@@ -49,7 +49,3 @@ The dashboard calls `/admin/api/update-check`, which compares your current build
 
 - Keep `ADMIN_DASHBOARD_PASSWORD` strong.
 - If dashboard is exposed to the internet, put it behind HTTPS and network restrictions.
-
-## Next
-
-- [Set Up Kodi](../../kodi/README.md)

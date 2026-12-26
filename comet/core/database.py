@@ -805,23 +805,6 @@ async def cleanup_expired_locks():
         await asyncio.sleep(60)
 
 
-async def cleanup_expired_kodi_setup_codes():
-    while True:
-        try:
-            current_time = time.time()
-            await database.execute(
-                """
-                DELETE FROM kodi_setup_codes
-                WHERE expires_at < :current_time
-                """,
-                {"current_time": current_time},
-            )
-        except Exception as e:
-            logger.log("KODI", f"Error during Kodi setup cleanup: {e}")
-
-        await asyncio.sleep(30)
-
-
 async def teardown_database():
     try:
         await database.disconnect()

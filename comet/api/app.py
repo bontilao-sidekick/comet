@@ -15,7 +15,6 @@ from comet.api.endpoints import (
     cometnet_ui,
     config,
     debrid_sync,
-    kodi,
     manifest,
     playback,
     prometheus,
@@ -26,7 +25,6 @@ from comet.background_scraper.worker import background_scraper
 from comet.cometnet.manager import init_cometnet_service
 from comet.cometnet.relay import init_relay, stop_relay
 from comet.core.database import (
-    cleanup_expired_kodi_setup_codes,
     cleanup_expired_locks,
     setup_database,
     teardown_database,
@@ -147,8 +145,6 @@ async def lifespan(app: FastAPI):
         # Start background cleanup tasks
         cleanup_locks_task = asyncio.create_task(cleanup_expired_locks())
         cleanup.push_async_callback(_cancel_task, cleanup_locks_task)
-        cleanup_kodi_task = asyncio.create_task(cleanup_expired_kodi_setup_codes())
-        cleanup.push_async_callback(_cancel_task, cleanup_kodi_task)
         memory_trim_interval = settings.MEMORY_TRIM_INTERVAL
         if memory_trim_interval > 0:
             memory_trim_task = asyncio.create_task(
@@ -217,10 +213,6 @@ tags_metadata = [
         "description": "Standard Stremio endpoints.",
     },
     {
-        "name": "Kodi",
-        "description": "Kodi specific endpoints.",
-    },
-    {
         "name": "ChillLink",
         "description": "Chillio specific endpoints.",
     },
@@ -255,7 +247,6 @@ app.include_router(config.router)
 app.include_router(admin.router)
 app.include_router(cometnet.router)
 app.include_router(cometnet_ui.router)
-app.include_router(kodi.router)
 if settings.PROMETHEUS_ENABLED:
     app.include_router(prometheus.router)
 
