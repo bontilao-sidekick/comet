@@ -16,6 +16,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from dotenv import dotenv_values
+
 PASSWORD = "route-test-password"
 TOKEN = "route-test-token"
 PREFIX = f"/s/{TOKEN}"
@@ -291,6 +293,21 @@ class StartupTests(unittest.TestCase):
                     f"Comet refuses to start: set {' and '.join(missing)}\n",
                     completed.stderr,
                 )
+
+    def test_app_refuses_to_start_from_the_sample_settings(self):
+        sample = dotenv_values(".env-sample") | {"DATABASE_TYPE": "sqlite"}
+        names = (
+            "ADMIN_DASHBOARD_PASSWORD",
+            "CONFIGURE_PAGE_PASSWORD",
+            "PUBLIC_API_TOKEN",
+        )
+        for name in names:
+            others = {other: SECRETS[other] for other in names if other != name}
+            with self.subTest(left_as_in_sample=name):
+                completed = run_python("-m", "comet.main", **sample | others)
+
+                self.assertNotEqual(completed.returncode, 0)
+                self.assertIn(name, completed.stderr)
 
 
 if __name__ == "__main__":

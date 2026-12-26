@@ -5,7 +5,7 @@ import string
 import time
 
 import RTN
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from pydantic_settings import SettingsConfigDict
 from RTN import DefaultRanking, SettingsModel
 from RTN.models import (
@@ -514,6 +514,14 @@ class AppSettings(ServerSettings):
         if value is None or value < 60:
             raise ValueError("session TTLs must be integers of at least 60 seconds")
         return value
+
+    @model_validator(mode="before")
+    @classmethod
+    def generate_blank_proxy_password(cls, data):
+        # An empty password would match every configuration that has none.
+        if not str(data.get("PROXY_DEBRID_STREAM_PASSWORD") or "").strip():
+            data.pop("PROXY_DEBRID_STREAM_PASSWORD", None)
+        return data
 
     @field_validator("ADMIN_DASHBOARD_PASSWORD")
     def validate_admin_dashboard_password(cls, value):

@@ -1,3 +1,4 @@
+import os
 import unittest
 from unittest.mock import patch
 
@@ -255,3 +256,24 @@ class AppSettingsTests(unittest.TestCase):
         for path in ("metrics", "/", "/metrics?format=text", "/{tenant}/metrics"):
             with self.subTest(path=path), self.assertRaises(ValidationError):
                 AppSettings(_env_file=None, PROMETHEUS_PATH=path)
+
+    def test_blank_proxy_password_is_generated(self):
+        for password in ("", " ", None):
+            with (
+                self.subTest(password=password),
+                patch.dict(
+                    os.environ, {"PROXY_DEBRID_STREAM_PASSWORD": password or ""}
+                ),
+            ):
+                configured = AppSettings(
+                    _env_file=None, PROXY_DEBRID_STREAM_PASSWORD=password
+                )
+                from_environment = AppSettings(_env_file=None)
+
+                for generated in (configured, from_environment):
+                    self.assertGreaterEqual(
+                        len(generated.PROXY_DEBRID_STREAM_PASSWORD), 16
+                    )
+                    self.assertNotIn(
+                        "PROXY_DEBRID_STREAM_PASSWORD", generated.model_fields_set
+                    )

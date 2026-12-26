@@ -2,6 +2,11 @@ import re
 import unittest
 from pathlib import Path
 
+from dotenv import dotenv_values
+
+ENV_SAMPLE = Path(".env-sample")
+SECRET_NAME = re.compile(r"(PASSWORD|TOKEN|KEY)$")
+
 
 class DeploymentContractTests(unittest.TestCase):
     def test_both_launchers_accept_forwarded_headers_without_setup(self):
@@ -55,6 +60,27 @@ class DeploymentContractTests(unittest.TestCase):
         self.assertNotIn("g0ldyy/comet", compose)
         for name in ("CONFIGURE_PAGE_PASSWORD", "PUBLIC_API_TOKEN"):
             self.assertIn(f"{name}: ${{{name}:?{name} must be set}}", compose)
+
+    def test_env_sample_has_no_comments_as_values_and_no_secrets(self):
+        # The app reads .env with dotenv. Compose treats "NAME= # text" the same.
+        values = dotenv_values(ENV_SAMPLE, interpolate=False)
+
+        self.assertLessEqual(
+            {
+                "ADMIN_DASHBOARD_PASSWORD",
+                "CONFIGURE_PAGE_PASSWORD",
+                "POSTGRES_PASSWORD",
+                "PROMETHEUS_AUTH_TOKEN",
+                "PROXY_DEBRID_STREAM_PASSWORD",
+                "PUBLIC_API_TOKEN",
+            },
+            values.keys(),
+        )
+        for name, value in values.items():
+            with self.subTest(name=name):
+                self.assertNotIn("#", value)
+                if SECRET_NAME.search(name):
+                    self.assertEqual(value, "")
 
     def test_proxy_streams_without_body_cap_or_buffering(self):
         nginx = Path("deployment/nginx.conf").read_text(encoding="utf-8")
