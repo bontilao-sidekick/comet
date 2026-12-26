@@ -23,10 +23,6 @@ If you plan to use Stremio from another device/network, complete the reverse-pro
 6. [HTTP API Reference](advanced/06-http-api-reference.md)
 7. [Prometheus and Grafana Observability](advanced/07-observability.md)
 
-## Integrations
-
-- [Torznab clients: Prowlarr, Sonarr, Radarr, and Jackett](integrations/torznab.md)
-
 ## Troubleshooting
 
 - [Troubleshooting Guide](troubleshooting.md)
