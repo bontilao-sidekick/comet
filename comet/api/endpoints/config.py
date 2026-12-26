@@ -100,7 +100,9 @@ async def configure_login(
     if not CONFIGURE_PAGE_PASSWORD_ENABLED:
         return RedirectResponse(_sanitize_next_url(next_url), status_code=303)
 
-    is_correct = secrets.compare_digest(password, CONFIGURE_PAGE_PASSWORD)
+    is_correct = secrets.compare_digest(
+        password.encode(), CONFIGURE_PAGE_PASSWORD.encode()
+    )
     if not is_correct:
         return _render_configure_login(
             request, next_url=_sanitize_next_url(next_url), error="Invalid password"

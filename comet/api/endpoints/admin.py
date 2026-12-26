@@ -125,7 +125,9 @@ async def admin_root(
 async def admin_login(
     request: Request, password: str = Form(..., description="Admin password")
 ):
-    is_correct = secrets.compare_digest(password, settings.ADMIN_DASHBOARD_PASSWORD)
+    is_correct = secrets.compare_digest(
+        password.encode(), settings.ADMIN_DASHBOARD_PASSWORD.encode()
+    )
 
     if not is_correct:
         return templates.TemplateResponse(

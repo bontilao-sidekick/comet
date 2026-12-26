@@ -66,6 +66,23 @@ class TemplateResponseTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.template.name, template_name)
                 self.assertIs(response.context["request"], request)
 
+    async def test_non_ascii_passwords_are_compared_like_any_other(self):
+        request = _request("/login")
+        for configured in ("plain", "motdepassé"):
+            with (
+                self.subTest(configured=configured),
+                patch.object(config, "CONFIGURE_PAGE_PASSWORD", configured),
+                patch.object(admin.settings, "ADMIN_DASHBOARD_PASSWORD", configured),
+            ):
+                for login in (
+                    lambda password: admin.admin_login(request, password),
+                    lambda password: config.configure_login(
+                        request, password, "/configure"
+                    ),
+                ):
+                    self.assertEqual((await login("é")).status_code, 200)
+                    self.assertEqual((await login(configured)).status_code, 303)
+
 
 if __name__ == "__main__":
     unittest.main()
