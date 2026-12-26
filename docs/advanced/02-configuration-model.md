@@ -71,10 +71,7 @@ These sources are independent and apply to every title-based scraper. Latin diac
 - `DMM_INGEST_*`
 - `DEBRID_ACCOUNT_SCRAPE_*`
 
-7. CometNet
-- `COMETNET_*` (documented separately in `docs/cometnet/`)
-
-8. Observability
+7. Observability
 - `PROMETHEUS_ENABLED`, `PROMETHEUS_PATH`
 - `PROMETHEUS_AUTH_TOKEN`, `PROMETHEUS_AUTH_TOKEN_FILE`
 - `PROMETHEUS_MULTIPROC_DIR`
@@ -88,7 +85,7 @@ These sources are independent and apply to every title-based scraper. Latin diac
 
 - Keep a small `.env` containing only overrides.
 - Use `.env-sample` as a catalog of available keys.
-- Validate high-risk settings (workers, DB type, proxy, CometNet mode) before production rollout.
+- Validate high-risk settings (workers, DB type, proxy) before production rollout.
 
 ## Next
 

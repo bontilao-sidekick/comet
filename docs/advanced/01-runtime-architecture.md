@@ -29,10 +29,7 @@ At startup (`lifespan`):
 7. Periodic cleanup tasks start.
 8. Optional background scraper start.
 9. Optional DMM ingester start.
-10. CometNet startup:
-- Relay mode if `COMETNET_RELAY_URL` is set.
-- Integrated mode if `COMETNET_ENABLED=True`.
-11. Indexer manager background loop start.
+10. Indexer manager background loop start.
 
 At shutdown, the reverse order is applied (tasks cancelled/stopped, network clients closed, DB disconnected, executor shutdown).
 
@@ -40,7 +37,7 @@ At shutdown, the reverse order is applied (tasks cancelled/stopped, network clie
 
 Routers are mounted in `comet/api/app.py`.
 
-- Base routes: health, configure, admin, cometnet.
+- Base routes: health, configure, admin.
 - Stremio routes: manifest, stream, playback, debrid-sync, chilllink.
 - If API prefix protection is active, Stremio endpoints are served under `/s/<token>/...`.
 

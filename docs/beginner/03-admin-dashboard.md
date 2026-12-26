@@ -37,10 +37,6 @@ Session behavior:
   pending, **Keep Running** cancels the scheduled stop.
 - Requeue dead items and episodes.
 
-5. **CometNet**
-- Visible for CometNet operations and pool management APIs.
-- Requires CometNet backend to be active.
-
 ## Update Check
 
 The dashboard calls `/admin/api/update-check`, which compares your current build with the branch head on GitHub.

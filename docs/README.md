@@ -5,8 +5,6 @@ This documentation covers the full Comet project, with two reading paths:
 - **Beginner path**: for first-time self-hosters who want guided, step-by-step setup.
 - **Advanced path**: for operators who want runtime internals, tuning, and operational details.
 
-CometNet remains documented in a dedicated section because its setup and operations are significantly more complex than the base Comet deployment.
-
 ## Beginner Path
 
 1. [Get Started with Docker](beginner/01-get-started-docker.md)
@@ -24,13 +22,6 @@ If you plan to use Stremio from another device/network, complete the reverse-pro
 5. [Database and Operations](advanced/05-database-and-operations.md)
 6. [HTTP API Reference](advanced/06-http-api-reference.md)
 7. [Prometheus and Grafana Observability](advanced/07-observability.md)
-
-## Dedicated CometNet Docs
-
-- [CometNet Documentation Index](cometnet/README.md)
-- [CometNet Quick Start](cometnet/quickstart.md)
-- [CometNet Full Reference](cometnet/cometnet.md)
-- [CometNet Docker Deployment](cometnet/docker.md)
 
 ## Integrations
 

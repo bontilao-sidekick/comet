@@ -666,19 +666,3 @@ def log_startup_info(settings):
         "COMET",
         f"Generic Trackers: {settings.DOWNLOAD_GENERIC_TRACKERS}",
     )
-
-    if settings.COMETNET_RELAY_URL:
-        logger.log(
-            "COMET",
-            f"CometNet P2P: Relay Mode - {settings.COMETNET_RELAY_URL}",
-        )
-    elif settings.COMETNET_ENABLED:
-        logger.log(
-            "COMET",
-            "CometNet P2P: Integrated Mode",
-        )
-    else:
-        logger.log(
-            "COMET",
-            "CometNet P2P: False",
-        )

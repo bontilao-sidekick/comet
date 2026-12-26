@@ -59,16 +59,8 @@ Admin API examples:
 - `/admin/api/metrics`
 - `/admin/api/update-check`
 - `/admin/api/background-scraper/*`
-- `/admin/api/cometnet/*`
 
 Most admin APIs require valid `admin_session` cookie, except metrics when `PUBLIC_METRICS_API=True`.
-
-## CometNet (Integrated Endpoint Surface)
-
-- `WS /cometnet/ws`
-- `GET /cometnet/health`
-
-CometNet admin operations are exposed through `/admin/api/cometnet/*` via either local integrated backend or relay backend.
 
 ## Next
 

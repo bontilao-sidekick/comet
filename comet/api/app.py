@@ -11,8 +11,6 @@ from comet.api.endpoints import (
     admin,
     base,
     chilllink,
-    cometnet,
-    cometnet_ui,
     config,
     debrid_sync,
     manifest,
@@ -22,8 +20,6 @@ from comet.api.endpoints import (
 )
 from comet.api.endpoints import stream as streams_router
 from comet.background_scraper.worker import background_scraper
-from comet.cometnet.manager import init_cometnet_service
-from comet.cometnet.relay import init_relay, stop_relay
 from comet.core.database import (
     cleanup_expired_locks,
     setup_database,
@@ -40,11 +36,7 @@ from comet.services.debrid_cache import shutdown_cache_writes
 from comet.services.dmm_ingester import dmm_ingester
 from comet.services.indexer_manager import indexer_manager
 from comet.services.streaming.wrapper import configure_stream_proxy
-from comet.services.torrent_manager import (
-    add_torrent_queue,
-    check_torrents_exist,
-    torrent_update_queue,
-)
+from comet.services.torrent_manager import add_torrent_queue, torrent_update_queue
 from comet.services.trackers import download_best_trackers
 from comet.utils.http_client import http_client_manager
 from comet.utils.memory import periodic_memory_trim
@@ -167,31 +159,6 @@ async def lifespan(app: FastAPI):
             cleanup.push_async_callback(_cancel_task, dmm_ingester_task)
             cleanup.push_async_callback(dmm_ingester.stop)
 
-        # Initialize CometNet
-        if settings.COMETNET_RELAY_URL:
-            await init_relay(
-                settings.COMETNET_RELAY_URL, api_key=settings.COMETNET_API_KEY
-            )
-            cleanup.push_async_callback(stop_relay)
-
-        elif settings.COMETNET_ENABLED:
-            cometnet_service = init_cometnet_service(
-                enabled=True,
-                listen_port=settings.COMETNET_LISTEN_PORT,
-                bootstrap_nodes=settings.COMETNET_BOOTSTRAP_NODES,
-                manual_peers=settings.COMETNET_MANUAL_PEERS,
-                max_peers=settings.COMETNET_MAX_PEERS,
-                min_peers=settings.COMETNET_MIN_PEERS,
-            )
-
-            # Set callback to save torrents received from the network
-            cometnet_service.set_save_torrent_callback(
-                torrent_update_queue.add_network_torrent
-            )
-            cometnet_service.set_check_torrents_exist_callback(check_torrents_exist)
-            await cometnet_service.start()
-            cleanup.push_async_callback(cometnet_service.stop)
-
         # Start indexer manager
         indexer_manager_task = asyncio.create_task(indexer_manager.run())
         cleanup.push_async_callback(_cancel_task, indexer_manager_task)
@@ -245,8 +212,6 @@ app.add_middleware(
 app.include_router(base.router)
 app.include_router(config.router)
 app.include_router(admin.router)
-app.include_router(cometnet.router)
-app.include_router(cometnet_ui.router)
 if settings.PROMETHEUS_ENABLED:
     app.include_router(prometheus.router)
 
