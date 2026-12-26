@@ -745,12 +745,13 @@ def _resolve_persisted_token(
 
 
 def _build_stremio_api_prefix():
-    should_protect_api = bool(settings.CONFIGURE_PAGE_PASSWORD) or bool(
-        settings.PUBLIC_API_TOKEN
-    )
-    if not should_protect_api:
-        settings.PUBLIC_API_TOKEN_SOURCE = "disabled"
-        return ""
+    missing = [
+        name
+        for name in ("CONFIGURE_PAGE_PASSWORD", "PUBLIC_API_TOKEN")
+        if not getattr(settings, name)
+    ]
+    if missing:
+        raise RuntimeError(f"Comet refuses to start: set {' and '.join(missing)}")
 
     settings.PUBLIC_API_TOKEN, settings.PUBLIC_API_TOKEN_SOURCE = (
         _resolve_persisted_token(

@@ -2,12 +2,7 @@
 
 ## Prefix Model
 
-Stremio-family endpoints are mounted under `STREMIO_API_PREFIX` when API protection is enabled.
-
-Examples:
-
-- without prefix: `/manifest.json`
-- with prefix: `/s/<token>/manifest.json`
+Stremio-family endpoints are always mounted under `/s/<PUBLIC_API_TOKEN>`, for example `/s/<token>/manifest.json`.
 
 ## General
 

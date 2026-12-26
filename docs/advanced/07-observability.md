@@ -19,13 +19,15 @@ streams together in one production-ready view.
 
 ## Quick Start with Docker Compose
 
-The overlay requires the same PostgreSQL password as the base deployment:
+The overlay requires the same PostgreSQL password, setup password and API token as the base deployment:
 
 ```bash
 cd deployment
 openssl rand -hex 32 > metrics-token.txt
 
 export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+export CONFIGURE_PAGE_PASSWORD="$(openssl rand -hex 32)"
+export PUBLIC_API_TOKEN="$(openssl rand -hex 32)"
 export PROMETHEUS_AUTH_TOKEN_FILE="$PWD/metrics-token.txt"
 export GRAFANA_ADMIN_PASSWORD="$(openssl rand -hex 32)"
 echo "Grafana admin password: $GRAFANA_ADMIN_PASSWORD"
@@ -39,8 +41,8 @@ docker compose \
 Keep both `-f` arguments on subsequent Compose commands that recreate services;
 running the base file alone recreates Comet without Prometheus enabled.
 
-For an existing database, export its current `POSTGRES_PASSWORD` instead of
-generating a new one. Persist these values in `deployment/.env` for future runs.
+For an existing deployment, export its current `POSTGRES_PASSWORD`,
+`CONFIGURE_PAGE_PASSWORD` and `PUBLIC_API_TOKEN` instead of generating new ones. Persist these values in `deployment/.env` for future runs.
 Grafana applies `GRAFANA_ADMIN_PASSWORD` only when creating `grafana_data`; use
 `grafana cli admin reset-admin-password` to change an existing admin password.
 

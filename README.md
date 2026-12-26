@@ -27,13 +27,13 @@
 - Adult Content Filter
 
 # Installation
-To customize your Comet experience to suit your needs, please first take a look at all the [environment variables](https://github.com/g0ldyy/comet/blob/main/.env-sample)!
+To customize your Comet experience to suit your needs, please first take a look at all the [environment variables](.env-sample)!
 
 ## Self Hosted
 ### From source (developers)
 - Clone the repository and enter the folder
     ```sh
-    git clone https://github.com/g0ldyy/comet
+    git clone https://github.com/bontilao-sidekick/comet
     cd comet
     ```
 - Install dependencies
@@ -41,8 +41,9 @@ To customize your Comet experience to suit your needs, please first take a look 
     pip install uv
     uv sync
     ````
-- Start Comet
+- Start Comet (it refuses to start without these two settings)
     ```sh
+    export CONFIGURE_PAGE_PASSWORD=... PUBLIC_API_TOKEN=...
     uv run python -m comet.main
     ````
 

@@ -39,7 +39,7 @@ Routers are mounted in `comet/api/app.py`.
 
 - Base routes: health, configure, admin.
 - Stremio routes: manifest, stream, playback, debrid-sync.
-- If API prefix protection is active, Stremio endpoints are served under `/s/<token>/...`.
+- Stremio endpoints are served under `/s/<token>/...`.
 
 ## Next
 

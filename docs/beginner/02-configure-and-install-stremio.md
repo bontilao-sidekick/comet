@@ -9,7 +9,7 @@ Open:
 - `http://<your-host>:8000/configure` (direct local access)
 - `https://<your-domain>/configure` (reverse proxy / public access)
 
-If `CONFIGURE_PAGE_PASSWORD` is configured, Comet shows a login form first.
+Comet shows a login form first. Enter your `CONFIGURE_PAGE_PASSWORD`.
 
 ## Step 2: Set Your Streaming Options
 
@@ -32,7 +32,7 @@ Manifest URL behavior:
 
 - Default config uses `/manifest.json`.
 - Custom config uses `/{b64config}/manifest.json`.
-- If API protection is enabled (`CONFIGURE_PAGE_PASSWORD` or `PUBLIC_API_TOKEN`), the prefix `/s/<token>` is inserted automatically.
+- The prefix `/s/<token>`, from `PUBLIC_API_TOKEN`, is inserted automatically.
 
 ## Important: Stremio HTTP/HTTPS Rule
 

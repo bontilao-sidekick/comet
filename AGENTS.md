@@ -15,23 +15,26 @@ password or token unless it is on the list in `tests/test_route_protection.py`.*
 | `/docs`, `/openapi.json` | Listed every route when API protection was off. |
 | `PUBLIC_METRICS_API`, Prometheus without a token | Let anyone read metrics. |
 
-Left in on purpose, all unreachable from outside:
+Left in on purpose:
 
 - `comet/cometnet/` and the `COMETNET_*` settings: the torrent queue imports them. Nothing starts them.
 - The `kodi_setup_codes` table: keeps the database usable by the official image too.
-- The `kodi` and `chilllink` options in `comet/api/endpoints/stream.py`: they only change how results are formatted.
+- The `kodi` and `chilllink` options in `comet/api/endpoints/stream.py`: anyone with
+  the token can use them, but they only change how results are formatted.
 - Other debrid services and torrent sources: switch them off with settings. Deleting them makes merges conflict.
 
 ## Run
 
-Set `CONFIGURE_PAGE_PASSWORD` and `ADMIN_DASHBOARD_PASSWORD`. **With neither `CONFIGURE_PAGE_PASSWORD` nor
-`PUBLIC_API_TOKEN` set, Comet leaves the setup page and all Stremio routes open.**
+Comet refuses to start unless `CONFIGURE_PAGE_PASSWORD` and `PUBLIC_API_TOKEN` are both set. Upstream starts without
+them and leaves routes open. Also set `ADMIN_DASHBOARD_PASSWORD` and, for the compose file, `POSTGRES_PASSWORD`.
 
 ```sh
-docker build -t comet-fork .
+cd deployment   # put the settings in .env here
+docker compose up -d --build
 ```
 
-`deployment/docker-compose.yml` still names the official image, `g0ldyy/comet`. Change it to `comet-fork`.
+Moving from the official image: if it generated the token, copy it from `data/public_api_token.txt` into
+`PUBLIC_API_TOKEN` so installed add-ons keep working.
 
 ## Test
 
@@ -42,6 +45,8 @@ docker run --rm -v "$PWD":/src:ro -w /work --tmpfs /work:exec comet-fork-tests \
 ```
 
 If the route test fails, protect the new route or remove it. Only add it to `ALLOWED` if strangers must reach it.
+It turns on every setting that is a plain on/off switch; a route behind any other kind of setting is not seen. It also
+fails when middleware is added: check that the middleware answers nothing by itself, then add it to `MIDDLEWARE`.
 
 ## Merge upstream
 

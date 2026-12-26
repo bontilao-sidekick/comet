@@ -48,6 +48,14 @@ class DeploymentContractTests(unittest.TestCase):
         self.assertIn("${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}", compose)
         self.assertNotIn("comet:comet@postgres", compose)
 
+    def test_compose_builds_this_fork_and_requires_its_secrets(self):
+        compose = Path("deployment/docker-compose.yml").read_text(encoding="utf-8")
+
+        self.assertIn("    build: ..\n", compose)
+        self.assertNotIn("g0ldyy/comet", compose)
+        for name in ("CONFIGURE_PAGE_PASSWORD", "PUBLIC_API_TOKEN"):
+            self.assertIn(f"{name}: ${{{name}:?{name} must be set}}", compose)
+
     def test_proxy_streams_without_body_cap_or_buffering(self):
         nginx = Path("deployment/nginx.conf").read_text(encoding="utf-8")
 
