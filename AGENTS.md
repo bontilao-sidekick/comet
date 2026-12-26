@@ -36,6 +36,16 @@ docker compose up -d --build
 Moving from the official image: if it generated the token, copy it from `data/public_api_token.txt` into
 `PUBLIC_API_TOKEN` so installed add-ons keep working.
 
+The compose project name decides which database volume is used. Run from `deployment/`, the project is called
+`deployment` and starts with an empty `deployment_postgres_data`; the old data stays in its own volume, unused.
+To keep the existing database:
+
+1. Find the old name: `docker volume ls` shows `<project>_postgres_data`, for example `comet_postgres_data`.
+2. Back up the database, then run `docker compose down` (never with `-v`) in the old folder. Both files use the same container names.
+3. Put `COMPOSE_PROJECT_NAME=<project>` in `deployment/.env`, with the old `POSTGRES_USER`, `POSTGRES_PASSWORD` and
+   `POSTGRES_DB`. Changing the password there does not change it in an existing database.
+4. Check that `docker compose config` lists the old volume name under `volumes:`, then start.
+
 ## Test
 
 ```sh
