@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 
 import mediaflow_proxy.utils.http_utils
 import orjson
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse
 
 from comet.core.config_validation import config_check
@@ -232,6 +232,8 @@ async def playback(
             ["BAD_REQUEST"],
             default_key="BAD_REQUEST",
         )
+    if debrid_service == "torrent":
+        raise HTTPException(status_code=400, detail="No debrid service configured")
     account_key_hash = build_account_key_hash(debrid_api_key)
 
     session = await http_client_manager.get_session()
